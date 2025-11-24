@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Info Cuaca Real-Time</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+
+    <style>
+      :root {
+        --blc-color: #0a0a0c;
+        --bt-color: #292931;
+        --card-color: #272740;
+        --sidebar-color: #2e2e4f;
+        --text-light: #f0f0f0;
+        --text-dark: #b0b0c0;
+        --primary-color: #4584cd;
+        --border-radius: 12px;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Inter", sans-serif;
+        background-color: var(--blc-color);
+        color: var(--text-light);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      /* Container Utama Dashboard */
+      .weather-dashboard {
+        display: flex;
+        width: 100%;
+        max-width: 1200px;
+        height: 90vh; /* Sedikit lebih tinggi */
+        max-height: 850px;
+        background-color: var(--bt-color);
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        overflow: hidden;
+      }
+
+      /* Sidebar Navigasi */
+      .sidebar {
+        width: 100px;
+        background-color: var(--sidebar-color);
+        padding: 20px 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        border-top-left-radius: 20px;
+        border-bottom-left-radius: 20px;
+      }
+
+      .sidebar-top,
+      .sidebar-bottom {
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+      }
+
+      .sidebar-icon {
+        color: var(--text-dark);
+        font-size: 24px;
+        cursor: pointer;
+        padding: 10px;
+        border-radius: 8px;
+        transition: background-color 0.3s, color 0.3s;
+      }
+
+      .sidebar-icon.active {
+        color: var(--primary-color);
+        background-color: rgba(69, 132, 205, 0.2);
+        border-left: 3px solid var(--primary-color);
+        margin-left: -3px;
+      }
+
+      .sidebar-icon.brand {
+        font-size: 30px;
+        color: var(--primary-color);
+        margin-bottom: 20px;
+        padding: 0;
+        border-left: none;
+      }
+      .sidebar-link {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-decoration: none;
+        color: var(--text-dark);
+        margin-bottom: 20px;
+        transition: color 0.3s;
+      }
+
+      .sidebar-link:hover {
+        color: var(--primary-color);
+      }
+
+      .sidebar-label {
+        font-size: 0.85rem;
+        font-weight: 500;
+      }
+      .sidebar-link.active {
+        color: var(--primary-color);
+      }
+
+      .sidebar-link.active .sidebar-icon {
+        background-color: rgba(69, 132, 205, 0.2);
+        border-left: 3px solid var(--primary-color);
+        margin-left: -3px;
+      }
+      /* Konten Utama */
+      .main-content {
+        flex-grow: 1;
+        padding: 25px;
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 20px;
+        overflow-y: auto;
+      }
+
+      /* Search Bar */
+      #weatherForm {
+        grid-column: 1 / -1;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        margin: -10px;
+      }
+
+      .search-input {
+        flex-grow: 1;
+        padding: 12px 20px;
+        background-color: rgba(255, 255, 255, 0.1);
+        border: none;
+        border-radius: 8px;
+        color: var(--text-light);
+        font-size: 1rem;
+        margin-top: 0;
+      }
+      .search-input::placeholder {
+        color: var(--text-dark);
+      }
+      .search-button {
+        background-color: var(--primary-color);
+        color: white;
+        border: none;
+        padding: 10px 14px;
+        border-radius: 8px;
+        cursor: pointer;
+        margin-left: 10px;
+      }
+      .search-button:hover {
+        background-color: #3232ad;
+      }
+      /* Cuaca Hari Ini (Kolom Kiri) */
+      .today-weather {
+        grid-column: 1 / 2;
+        display: grid;
+        grid-template-rows: auto auto 1fr;
+        gap: 20px;
+      }
+
+      .city-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+      }
+
+      .city-text h2 {
+        margin: 0;
+        font-size: 2.5rem;
+        font-weight: 600;
+      }
+
+      .city-text p {
+        margin: 5px 0 0 0;
+        color: var(--text-dark);
+        font-weight: 500;
+      }
+
+      .main-temp {
+        font-size: 5rem;
+        font-weight: 700;
+        line-height: 1;
+        margin: 10px 0;
+      }
+      .main-icon-with-label {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+
+      .main-icon-label {
+        font-size: 0.8rem;
+        color: var(--text-light);
+        margin-top: 4px;
+        text-transform: capitalize;
+      }
+
+      .sun-icon {
+        font-size: 7rem;
+        color: #ffc400;
+        margin-left: 20px;
+      }
+
+      .loading-state {
+        color: var(--text-dark);
+        text-align: center;
+        padding: 50px;
+        grid-column: 1 / -1;
+      }
+
+      /* Prakiraan Per Jam */
+      .forecast-hourly-container {
+        /* Kontainer untuk TODAY'S FORECAST */
+        background-color: var(--card-color);
+        padding: 15px;
+        border-radius: var(--border-radius);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      }
+
+      .hourly-list {
+        display: flex;
+        justify-content: space-between;
+        overflow-x: auto;
+        gap: 15px;
+        padding-top: 10px;
+      }
+
+      .hourly-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 10px;
+        border-radius: 8px;
+        min-width: 80px;
+        background-color: rgba(255, 255, 255, 0.05);
+        text-align: center;
+      }
+
+      .hourly-item p {
+        margin: 5px 0;
+        font-size: 0.9rem;
+      }
+      .hourly-item .temp {
+        font-weight: 600;
+      }
+      .hourly-item .icon {
+        font-size: 24px;
+        margin-bottom: 5px;
+      }
+
+      /* Kondisi Udara */
+      .air-conditions {
+        background-color: var(--card-color);
+        padding: 15px;
+        border-radius: var(--border-radius);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        align-content: start;
+      }
+
+      .air-conditions h3 {
+        grid-column: 1 / 2;
+        margin-top: 0;
+      }
+
+      .air-conditions button {
+        grid-column: 2 / 3;
+        justify-self: end;
+        background: none;
+        border: none;
+        color: var(--primary-color);
+        font-weight: 600;
+        cursor: pointer;
+        padding: 0;
+      }
+
+      .condition-item {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .condition-item .label {
+        color: var(--text-dark);
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .condition-item .value {
+        font-size: 0.85rem;
+        color: var(--text-light);
+        margin-top: 4px;
+        line-height: 1.4;
+      }
+
+      /* Prakiraan 7 Hari (Kolom Kanan) */
+      .seven-day-forecast {
+        grid-column: 2 / 3;
+        background-color: var(--card-color);
+        padding: 15px;
+        border-radius: var(--border-radius);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 100%;
+      }
+
+      .day-list {
+        margin-top: 15px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        flex-grow: 1;
+        justify-content: space-between;
+      }
+
+      .day-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .day-item:last-child {
+        border-bottom: none;
+      }
+
+      .day-name {
+        font-weight: 500;
+        width: 70px;
+      }
+
+      .day-icon-temp {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 80px;
+      }
+
+      .day-icon {
+        font-size: 20px;
+      }
+
+      .day-temp {
+        font-weight: 600;
+        color: var(--text-dark);
+        width: 60px;
+        text-align: right;
+      }
+
+      .day-item.today .day-name {
+        color: var(--primary-color);
+        font-weight: 600;
+      }
+      .loading-state {
+        animation: fadeIn 0.5s ease-in-out;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      .text-dark-label {
+        color: var(--text-dark);
+      }
+      .icon-small {
+        font-size: 18px;
+      }
+      .text-sunny {
+        color: #ffc400;
+      }
+      .text-cloudy {
+        color: #b0b0c0;
+      }
+      .text-rainy {
+        color: #4584cd;
+      }
+      .text-storm {
+        color: #9370db;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="weather-dashboard">
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <div class="sidebar-top">
+          <a href="index.html" class="sidebar-link">
+            <i class="fa-solid fa-cloud-sun sidebar-icon"></i>
+            <span class="sidebar-label">Cuaca</span>
+          </a>
+          <a href="kota.html" class="sidebar-link">
+            <i class="fa-solid fa-city sidebar-icon"></i>
+            <span class="sidebar-label">Kota</span>
+          </a>
+          <a href="map.html" class="sidebar-link">
+            <i class="fa-solid fa-map sidebar-icon"></i>
+            <span class="sidebar-label">Map</span>
+          </a>
+          <a href="settings.html" class="sidebar-link">
+            <i class="fa-solid fa-sliders sidebar-icon"></i>
+            <span class="sidebar-label">Setting</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div class="main-content">
+        <form id="weatherForm" class="search-form">
+          <input
+            type="text"
+            id="cityInput"
+            class="search-input"
+            placeholder="Cari untuk kota..."
+            autocomplete="off"
+          />
+          <button type="submit" class="search-button">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
+        </form>
+
+        <div id="result-container">
+          <div id="loading" class="loading-state">
+            Memuat cuaca lokasi Anda...
+          </div>
+        </div>
+
+        <div id="forecast-7day" class="seven-day-forecast">
+          <h3 class="text-dark-label">7-HARI PRAKIRAAN</h3>
+          <div class="day-list" id="day-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // API key OpenWeatherMap
+      const API_KEY = "6862c49c227b0272fbe554bcce2c8b8f";
+
+      // Fungsi utilitas untuk mendapatkan ikon Font Awesome berdasarkan deskripsi
+      function getWeatherIcon(description, size = "day-icon") {
+        const desc = description.toLowerCase();
+        let iconClass = "fa-solid ";
+        let colorClass = "";
+
+        if (desc.includes("cerah") || desc.includes("clear")) {
+          iconClass += "fa-sun";
+          colorClass = "text-sunny";
+        } else if (desc.includes("hujan") || desc.includes("rain")) {
+          iconClass += "fa-cloud-showers-heavy";
+          colorClass = "text-rainy";
+        } else if (desc.includes("awan") || desc.includes("cloud")) {
+          iconClass += "fa-cloud";
+          colorClass = "text-cloudy";
+        } else if (desc.includes("petir") || desc.includes("storm")) {
+          iconClass += "fa-bolt-lightning";
+          colorClass = "text-storm";
+        } else {
+          iconClass += "fa-cloud-sun";
+          colorClass = "text-cloudy";
+        }
+        return `<i class="${iconClass} ${size} ${colorClass}"></i>`;
+      }
+      document.querySelectorAll(".sidebar-link").forEach((link) => {
+        const href = link.getAttribute("href");
+        const current = window.location.pathname.split("/").pop();
+        if (href === current) {
+          link.classList.add("active"); // tandai <a>
+          link.querySelector(".sidebar-icon").classList.add("active"); // tandai ikon
+        }
+      });
+      // Fungsi utilitas untuk mendapatkan nama hari 
+      function getIndonesianDayName(date) {
+        const days = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+        return days[date.getDay()];
+      }
+
+      // --- FUNGSI UTAMA UNTUK MENAMPILKAN DATA ---
+
+      function renderTodayWeather(data, isAutoLocation = false) {
+        const temp = data.main.temp.toFixed(0);
+        const realFeel = data.main.feels_like.toFixed(0);
+        const humidity = data.main.humidity;
+        const windSpeed = (data.wind.speed * 3.6).toFixed(1); // Konversi m/s ke km/h
+        const description = data.weather[0].description;
+        const rainChance = data.rain
+          ? data.rain["1h"]
+            ? (data.rain["1h"] * 10).toFixed(0)
+            : "0"
+          : "0";
+
+        const mainIconHtml = getWeatherIcon(description, "sun-icon");
+
+        const html = `
+            <div class="city-info">
+                <div class="city-text">
+                    <h2>${data.name}${
+          isAutoLocation ? " (Lokasi Anda)" : ""
+        }</h2>
+                    <p class="text-dark-label">Kemungkinan Hujan: ${rainChance}%</p>
+                    <div class="main-temp">${temp}°</div>
+                </div>
+                ${mainIconHtml}
+            </div>
+            
+            <div class="forecast-hourly-container">
+                <h3 class="text-dark-label">PRAKIRAAN HARI INI</h3>
+                <div class="hourly-list" id="hourly-list">
+                    </div>
+            </div>
+
+            <div class="air-conditions">
+                <h3>KONDISI UDARA</h3>
+                <button>Lihat detail</button>
+                
+                <div class="condition-item">
+                    <p class="label"><i class="fa-solid fa-temperature-three-quarters icon-small"></i>Suhu</p>
+                    <p class="value">${realFeel}°</p>
+                </div>
+                
+                <div class="condition-item">
+                    <p class="label"><i class="fa-solid fa-wind icon-small"></i>Angin</p>
+                    <p class="value">${windSpeed} km/h</p>
+                </div>
+
+                <div class="condition-item">
+                    <p class="label"><i class="fa-solid fa-cloud-rain icon-small"></i>Kelembaban</p>
+                    <p class="value">${humidity}%</p>
+                </div>
+                <div class="condition-item">
+                  <p class="label"><i class="fa-solid fa-circle-info icon-small"></i>Catatan Cuaca</p>
+                  <p class="value">${getWeatherNote(description)}</p>
+                </div
+              </div>
+              `;
+
+        document.getElementById(
+          "result-container"
+        ).innerHTML = `<div class="today-weather">${html}</div>`;
+      }
+
+      async function getHourlyForecast(city) {
+        try {
+          const res = await fetch(
+            `https://api.openweathermap.org/data/2.5/forecast?q=${city}&appid=${API_KEY}&units=metric&lang=id`
+          );
+          const data = await res.json();
+          if (data.cod !== "200") return;
+
+          const hourlyList = document.getElementById("hourly-list");
+          if (!hourlyList) return;
+
+          const hourlyHtml = data.list
+            .slice(0, 6)
+            .map((item) => {
+              // Ambil 6 data 3-jam ke depan
+              const date = new Date(item.dt * 1000);
+              const time = date.toLocaleTimeString("id-ID", {
+                hour: "2-digit",
+                minute: "2-digit",
+              });
+              const suhu = item.main.temp.toFixed(0);
+              const description = item.weather[0].description;
+              const mainIconHtml = `
+              <div class="main-icon-with-label">
+                ${getWeatherIcon(description, "icon")}
+                <p class="main-icon-label">${description}</p>
+              </div>
+              `;
+              return `
+              <div class="hourly-item">
+                <p class="time">${time.replace(":00", "")}</p>
+                ${mainIconHtml}
+                <p class="temp">${suhu}°</p>
+              </div>
+              `;
+            })
+            .join("");
+          hourlyList.innerHTML = hourlyHtml;
+          render7DayForecast(data.list);
+        } catch (err) {
+          console.error("Gagal memuat prakiraan per jam:", err);
+        }
+      }
+
+      function render7DayForecast(forecastList) {
+        const dayList = document.getElementById("day-list");
+        if (!dayList) return;
+
+        // Mendapatkan data harian unik (satu entri per hari)
+        const dailyData = {};
+        forecastList.forEach((item) => {
+          const date = new Date(item.dt * 1000);
+          const dateStr = date.toLocaleDateString("id-ID");
+
+          if (!dailyData[dateStr]) {
+            dailyData[dateStr] = {
+              min: item.main.temp_min,
+              max: item.main.temp_max,
+              desc: item.weather[0].description,
+              date: date,
+              temps: [],
+            };
+          } else {
+            dailyData[dateStr].min = Math.min(
+              dailyData[dateStr].min,
+              item.main.temp_min
+            );
+            dailyData[dateStr].max = Math.max(
+              dailyData[dateStr].max,
+              item.main.temp_max
+            );
+          }
+          dailyData[dateStr].temps.push(item.main.temp);
+        });
+
+        // Ambil 7 hari pertama
+        const days = Object.values(dailyData).slice(0, 7);
+        const today = new Date().toLocaleDateString("id-ID");
+
+        const dailyHtml = days
+          .map((day, index) => {
+            const dayName =
+              index === 0 ? "Hari Ini" : getIndonesianDayName(day.date);
+            const isToday = day.date.toLocaleDateString("id-ID") === today;
+
+            // Suhu Max/Min yang sedikit lebih baik (dari seluruh sampel per hari)
+            const maxTemp = Math.max(...day.temps).toFixed(0);
+            const minTemp = Math.min(...day.temps).toFixed(0);
+
+            const iconHtml = getWeatherIcon(day.desc, "day-icon");
+
+            return `
+                <div class="day-item ${isToday ? "today" : ""}">
+                    <span class="day-name">${dayName}</span>
+                    <div class="day-icon-temp">
+                        ${iconHtml}
+                        <span class="day-temp">${maxTemp}/${minTemp}</span>
+                    </div>
+                </div>
+            `;
+          })
+          .join("");
+
+        dayList.innerHTML = dailyHtml;
+      }
+
+      // --- LOGIKA UTAMA: GEOLOCATION DAN PENCARIAN ---
+
+      document
+        .getElementById("weatherForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const city = document.getElementById("cityInput").value.trim();
+          const resultContainer = document.getElementById("result-container");
+
+          if (!city) {
+            resultContainer.innerHTML = `<div class="loading-state" style="color: red;">Nama kota harus diisi.</div>`;
+            return;
+          }
+
+          resultContainer.innerHTML = `<div id="loading" class="loading-state">Memuat data cuaca untuk ${city}...</div>`;
+
+          try {
+            const res = await fetch(
+              `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric&lang=id`
+            );
+            const data = await res.json();
+
+            if (data.cod !== 200) {
+              resultContainer.innerHTML = `<div class="loading-state" style="color: red;">Kota "${city}" tidak ditemukan.</div>`;
+              return;
+            }
+
+            renderTodayWeather(data, false);
+            getHourlyForecast(city);
+          } catch (err) {
+            resultContainer.innerHTML = `<div class="loading-state" style="color: red;">Terjadi kesalahan saat mengambil data.</div>`;
+          }
+        });
+      function getWeatherNote(description) {
+        const desc = description.toLowerCase();
+        if (desc.includes("hujan") || desc.includes("rintik")) {
+          return "Jangan lupa bawa payung atau jas hujan ya!";
+        } else if (desc.includes("cerah") || desc.includes("panas")) {
+          return "Cuaca cerah, pakai sunscreen kalu keluar rumah!";
+        } else if (desc.includes("berawan") || desc.includes("mendung")) {
+          return "Cuaca berawan, tetap waspada kalau mau beraktifitas di luar.";
+        } else if (desc.includes("petir") || desc.includes("badai")) {
+          return "Hindari beraktifitas di luar rumah, cuaca berbahaya!";
+        } else {
+          return "Cuaca sedang berubah,tetap jaga kesehatan ya!";
+        }
+      }
+
+      function getWeatherByLocation(lat, lon) {
+        const resultContainer = document.getElementById("result-container");
+        resultContainer.innerHTML = `<div id="loading" class="loading-state">Memuat cuaca lokasi Anda...</div>`;
+
+        fetch(
+          `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric&lang=id`
+        )
+          .then((res) => res.json())
+          .then((data) => {
+            if (data.cod === 200) {
+              renderTodayWeather(data, true);
+              getHourlyForecast(data.name);
+            } else {
+              resultContainer.innerHTML = `<div class="loading-state" style="color: red;">Gagal mengambil cuaca lokasi Anda. Mencoba default.</div>`;
+              // Opsional: Coba kota default jika Geolocation gagal
+              getHourlyForecast("Jakarta");
+            }
+          })
+          .catch(() => {
+            resultContainer.innerHTML = `<div class="loading-state" style="color: red;">Gagal mengambil cuaca lokasi Anda.</div>`;
+          });
+      }
+
+      window.onload = () => {
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            (pos) =>
+              getWeatherByLocation(pos.coords.latitude, pos.coords.longitude),
+            (err) => {
+              console.warn("Gagal deteksi lokasi:", err);
+              document.getElementById(
+                "result-container"
+              ).innerHTML = `<div class="loading-state" style="color: orange;">Izinkan akses lokasi untuk cuaca real-time, atau ketik kota di atas.</div>`;
+            }
+          );
+        } else {
+          document.getElementById(
+            "result-container"
+          ).innerHTML = `<div class="loading-state" style="color: orange;">Browser tidak mendukung Geolocation. Silakan ketik kota di atas.</div>`;
+        }
+      };
+    </script>
+  </body>
+</html>
